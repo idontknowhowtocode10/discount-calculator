@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discount Calculator</title>
+    <title>Multi-Discount Calculator</title>
     <style>
         :root {
             --bg-body: #121212;
@@ -28,7 +28,6 @@
             user-select: none;
         }
 
-        /* PC-Friendly Card Layout */
         .app-container {
             width: 100%;
             max-width: 420px;
@@ -38,43 +37,66 @@
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
-            padding: 40px 30px;
+            padding: 30px 30px;
             box-sizing: border-box;
         }
 
-        /* Header */
-        .header {
+        /* Tabs */
+        .tabs {
             display: flex;
-            justify-content: center;
-            margin-bottom: 35px;
-            font-size: 20px;
+            background-color: var(--pill-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 25px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
             font-weight: 500;
-            letter-spacing: 0.5px;
+            padding: 10px 0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background-color: #333333;
+            color: var(--text-main);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
         /* Display Area */
         .display-area {
-            display: flex;
+            display: none; /* Toggled via JS */
             flex-direction: column;
-            gap: 15px;
+            gap: 8px;
         }
+        .display-area.active {
+            display: flex;
+        }
+
         .row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 17px;
+            font-size: 16px;
             color: var(--text-muted);
             cursor: pointer;
             transition: all 0.2s;
-            padding: 12px;
+            padding: 10px 12px;
             border-radius: 10px;
-            margin: 0 -12px; /* Offset padding to align text */
+            margin: 0 -12px;
         }
         .row:hover {
             background-color: var(--hover-color);
         }
         .row .value {
-            font-size: 20px;
+            font-size: 18px;
+        }
+        .row.active {
+            background-color: rgba(255, 106, 0, 0.1);
         }
         .row.active .value {
             color: var(--accent);
@@ -82,36 +104,44 @@
         .row.final {
             color: var(--text-main);
             margin-top: 5px;
-            pointer-events: none; /* Non-clickable */
+            pointer-events: none;
+        }
+        .row.final .value {
+            font-size: 22px;
+            font-weight: 600;
         }
         .savings {
             text-align: center;
             color: var(--text-muted);
-            font-size: 15px;
+            font-size: 14px;
             margin-top: 5px;
+        }
+        .savings .highlight {
+            color: #4cd964; /* Green for savings */
+            font-weight: 500;
         }
 
         /* Divider */
         .divider {
             height: 1px;
             background-color: var(--line-color);
-            margin: 30px 0;
+            margin: 20px 0;
         }
 
         /* Keypad */
         .keypad {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
+            gap: 12px;
         }
         .btn {
             background: transparent;
             border: none;
             color: var(--text-main);
-            font-size: 26px;
+            font-size: 24px;
             cursor: pointer;
-            padding: 20px 0;
-            border-radius: 12px; /* Softened corners for PC */
+            padding: 15px 0;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -128,7 +158,7 @@
             grid-row: span 2;
             border-radius: 30px;
             color: var(--accent);
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 500;
             height: 100%;
             padding: 0;
@@ -140,43 +170,68 @@
             background-color: #3a3a3c;
         }
         
-        /* Custom Backspace SVG */
         .icon-backspace {
             fill: none;
             stroke: var(--accent);
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
         }
     </style>
 </head>
 <body>
 
     <div class="app-container">
-        <div class="header">
-            <span class="title">Discount Calculator</span>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('standard')" id="tab-standard">Standard Discount</button>
+            <button class="tab-btn" onclick="switchTab('promo')" id="tab-promo">Promo / BOGO</button>
         </div>
 
-        <div class="display-area">
-            <div class="row active" id="row-price" onclick="setActiveField('price')">
-                <span>Original price</span>
-                <span class="value" id="val-price">100</span>
+        <div class="display-area active" id="view-standard">
+            <div class="row active" id="std-row-price" onclick="setActiveField('price')">
+                <span>Original Price</span>
+                <span class="value" id="std-val-price">100</span>
             </div>
-            
-            <div class="row" id="row-discount" onclick="setActiveField('discount')">
+            <div class="row" id="std-row-discount" onclick="setActiveField('discount')">
                 <span>Discount (% off)</span>
-                <span class="value" id="val-discount">10</span>
+                <span class="value" id="std-val-discount">10</span>
             </div>
             
             <div class="row final">
-                <span>Final price</span>
-                <span class="value" id="val-final">90</span>
+                <span>Final Price</span>
+                <span class="value" id="std-val-final">90</span>
+            </div>
+            <div class="savings">
+                You save <span class="highlight" id="std-val-saved">10</span>
+            </div>
+        </div>
+
+        <div class="display-area" id="view-promo">
+            <div class="row active" id="prm-row-ppp" onclick="setActiveField('ppp')">
+                <span>Item Price (PPP)</span>
+                <span class="value" id="prm-val-ppp">100</span>
+            </div>
+            <div class="row" id="prm-row-buy" onclick="setActiveField('buy')">
+                <span>Buy (Quantity)</span>
+                <span class="value" id="prm-val-buy">1</span>
+            </div>
+            <div class="row" id="prm-row-get" onclick="setActiveField('get')">
+                <span>Get (Quantity)</span>
+                <span class="value" id="prm-val-get">1</span>
+            </div>
+            <div class="row" id="prm-row-discount" onclick="setActiveField('discount')">
+                <span>Discount on 'Get' (%)</span>
+                <span class="value" id="prm-val-discount">40</span>
             </div>
             
+            <div class="row final">
+                <span>Final Total (FDP)</span>
+                <span class="value" id="prm-val-final">160</span>
+            </div>
             <div class="savings">
-                You save <span id="val-saved">10</span>
+                Save <span class="highlight" id="prm-val-saved">40</span> <span id="prm-val-eff">(20% effective)</span>
             </div>
         </div>
 
@@ -210,110 +265,192 @@
     </div>
 
     <script>
-        // App State
-        let state = {
-            price: '100',
-            discount: '10',
-            activeField: 'price'
+        // State Management for both tools
+        let currentTab = 'standard'; // 'standard' or 'promo'
+        
+        const state = {
+            standard: {
+                price: '100',
+                discount: '10',
+                activeField: 'price',
+                fields: ['price', 'discount']
+            },
+            promo: {
+                ppp: '100',
+                buy: '1',
+                get: '1',
+                discount: '40',
+                activeField: 'ppp',
+                fields: ['ppp', 'buy', 'get', 'discount']
+            }
         };
 
-        // DOM Elements
-        const elPrice = document.getElementById('val-price');
-        const elDiscount = document.getElementById('val-discount');
-        const elFinal = document.getElementById('val-final');
-        const elSaved = document.getElementById('val-saved');
-        const rowPrice = document.getElementById('row-price');
-        const rowDiscount = document.getElementById('row-discount');
-
-        // Math & UI Update
-        function updateDisplay() {
-            elPrice.innerText = state.price || '0';
-            elDiscount.innerText = state.discount || '0';
-
-            if (state.activeField === 'price') {
-                rowPrice.classList.add('active');
-                rowDiscount.classList.remove('active');
-            } else {
-                rowDiscount.classList.add('active');
-                rowPrice.classList.remove('active');
-            }
-
-            const p = parseFloat(state.price) || 0;
-            const d = parseFloat(state.discount) || 0;
-            
-            const safeDiscount = d > 100 ? 100 : d; 
-            
-            const finalPrice = p - (p * (safeDiscount / 100));
-            const savedAmount = p - finalPrice;
-
-            elFinal.innerText = formatNumber(finalPrice);
-            elSaved.innerText = formatNumber(savedAmount);
+        // Format helper to drop trailing zeros cleanly
+        function formatNum(num) {
+            return num % 1 === 0 ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '');
         }
 
-        function formatNumber(num) {
-            return num % 1 === 0 ? num.toString() : num.toFixed(2);
-        }
+        // Tab Switching
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            // Update UI Tabs
+            document.getElementById('tab-standard').classList.toggle('active', tabName === 'standard');
+            document.getElementById('tab-promo').classList.toggle('active', tabName === 'promo');
+            
+            // Update UI Views
+            document.getElementById('view-standard').classList.toggle('active', tabName === 'standard');
+            document.getElementById('view-promo').classList.toggle('active', tabName === 'promo');
 
-        function setActiveField(field) {
-            state.activeField = field;
             updateDisplay();
         }
 
-        function input(char) {
-            let currentVal = state[state.activeField];
+        // Field Selection
+        function setActiveField(field) {
+            state[currentTab].activeField = field;
+            updateDisplay();
+        }
 
-            if (char === '.' && currentVal.includes('.')) return;
-            if (currentVal === '0' && char !== '.') {
-                currentVal = '';
+        // Main Render Function
+        function updateDisplay() {
+            const data = state[currentTab];
+
+            if (currentTab === 'standard') {
+                // Update Inputs
+                document.getElementById('std-val-price').innerText = data.price || '0';
+                document.getElementById('std-val-discount').innerText = data.discount || '0';
+
+                // Update Active Rows
+                document.getElementById('std-row-price').classList.toggle('active', data.activeField === 'price');
+                document.getElementById('std-row-discount').classList.toggle('active', data.activeField === 'discount');
+
+                // Math
+                const p = parseFloat(data.price) || 0;
+                const d = Math.min(parseFloat(data.discount) || 0, 100); 
+                const finalPrice = p - (p * (d / 100));
+                
+                document.getElementById('std-val-final').innerText = formatNum(finalPrice);
+                document.getElementById('std-val-saved').innerText = formatNum(p - finalPrice);
+                
+            } else {
+                // Update Inputs
+                document.getElementById('prm-val-ppp').innerText = data.ppp || '0';
+                document.getElementById('prm-val-buy').innerText = data.buy || '0';
+                document.getElementById('prm-val-get').innerText = data.get || '0';
+                document.getElementById('prm-val-discount').innerText = data.discount || '0';
+
+                // Update Active Rows
+                document.getElementById('prm-row-ppp').classList.toggle('active', data.activeField === 'ppp');
+                document.getElementById('prm-row-buy').classList.toggle('active', data.activeField === 'buy');
+                document.getElementById('prm-row-get').classList.toggle('active', data.activeField === 'get');
+                document.getElementById('prm-row-discount').classList.toggle('active', data.activeField === 'discount');
+
+                // Math
+                const ppp = parseFloat(data.ppp) || 0;
+                const buy = parseFloat(data.buy) || 0;
+                const get = parseFloat(data.get) || 0;
+                const d = Math.min(parseFloat(data.discount) || 0, 100);
+
+                const originalTotal = (buy + get) * ppp;
+                const costOfBuy = buy * ppp;
+                const costOfGet = get * ppp * (1 - (d / 100));
+                const finalTotal = costOfBuy + costOfGet;
+                const saved = originalTotal - finalTotal;
+                
+                const effDisc = originalTotal > 0 ? (saved / originalTotal) * 100 : 0;
+
+                document.getElementById('prm-val-final').innerText = formatNum(finalTotal);
+                document.getElementById('prm-val-saved').innerText = formatNum(saved);
+                document.getElementById('prm-val-eff').innerText = `(${formatNum(effDisc)}% effective)`;
             }
+        }
 
-            state[state.activeField] = currentVal + char;
+        // Input Handling
+        function input(char) {
+            const data = state[currentTab];
+            let currentVal = data[data.activeField];
+
+            // Decimal logic
+            if (char === '.' && currentVal.includes('.')) return;
+            if (currentVal === '0' && char !== '.') currentVal = '';
+
+            data[data.activeField] = currentVal + char;
             updateDisplay();
         }
 
         function clearAll() {
-            state.price = '0';
-            state.discount = '0';
-            state.activeField = 'price';
+            if (currentTab === 'standard') {
+                state.standard.price = '0';
+                state.standard.discount = '0';
+                state.standard.activeField = 'price';
+            } else {
+                state.promo.ppp = '0';
+                state.promo.buy = '0';
+                state.promo.get = '0';
+                state.promo.discount = '0';
+                state.promo.activeField = 'ppp';
+            }
             updateDisplay();
         }
 
         function backspace() {
-            let currentVal = state[state.activeField];
+            const data = state[currentTab];
+            let currentVal = data[data.activeField];
+            
             currentVal = currentVal.slice(0, -1);
+            if (currentVal === '' || currentVal === '-') currentVal = '0';
             
-            if (currentVal === '' || currentVal === '-') {
-                currentVal = '0';
-            }
-            
-            state[state.activeField] = currentVal;
+            data[data.activeField] = currentVal;
             updateDisplay();
         }
 
-        // --- PC Enhancements: Keyboard Support ---
+        function tabNextField() {
+            const data = state[currentTab];
+            const currentIndex = data.fields.indexOf(data.activeField);
+            const nextIndex = (currentIndex + 1) % data.fields.length;
+            setActiveField(data.fields[nextIndex]);
+        }
+
+        // --- KEYBOARD SUPPORT ---
         document.addEventListener('keydown', (e) => {
             const key = e.key;
-            
-            // Numbers and decimal
             if (/^[0-9.]$/.test(key)) {
                 input(key);
-            } 
-            // Backspace
-            else if (key === 'Backspace') {
+            } else if (key === 'Backspace') {
                 backspace();
-            } 
-            // Clear all on Escape or Delete
-            else if (key === 'Escape' || key === 'Delete') {
+            } else if (key === 'Escape' || key === 'Delete') {
                 clearAll();
-            }
-            // Toggle active field on Tab
-            else if (key === 'Tab') {
-                e.preventDefault(); // Prevent default browser tabbing
-                setActiveField(state.activeField === 'price' ? 'discount' : 'price');
+            } else if (key === 'Tab') {
+                e.preventDefault();
+                tabNextField();
             }
         });
 
-        // Initialize display on load
+        // --- PASTE SUPPORT (PC CHROME / ALL BROWSERS) ---
+        document.addEventListener('paste', (e) => {
+            e.preventDefault(); // Prevent default browser paste behavior
+            
+            // Get copied text
+            let pasteText = (e.clipboardData || window.clipboardData).getData('text');
+            
+            // Strip out everything except numbers and periods (removes commas, currency signs, letters)
+            let cleaned = pasteText.replace(/[^0-9.]/g, '');
+            
+            // Ensure only one decimal point exists
+            const parts = cleaned.split('.');
+            if (parts.length > 2) {
+                cleaned = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            if (cleaned) {
+                const data = state[currentTab];
+                // Overwrite the current active field with the pasted value
+                data[data.activeField] = cleaned;
+                updateDisplay();
+            }
+        });
+
+        // Initialize
         updateDisplay();
     </script>
 </body>
